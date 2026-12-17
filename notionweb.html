@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS Major Hub — 3rd Semester Student Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            notion: {
+              sidebar: '#F7F7F5',
+              sidebarDark: '#202020',
+              canvas: '#FFFFFF',
+              canvasDark: '#191919',
+              text: '#37352F',
+              textDark: '#E3E3E1',
+              muted: '#787774',
+              mutedDark: '#9B9A97',
+              border: '#EDEDEC',
+              borderDark: '#2F2F2F',
+              hover: '#EFEFED',
+              hoverDark: '#2C2C2C',
+              callout: '#F1F1EF',
+              calloutDark: '#252525',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-sidebar: #F7F7F5;
+      --bg-canvas: #FFFFFF;
+      --text-main: #37352F;
+      --text-muted: #787774;
+      --border-hairline: #EDEDEC;
+      --bg-hover: #EFEFED;
+      --bg-callout: #F1F1EF;
+    }
+
+    html.dark,
+    [data-theme="dark"] {
+      --bg-sidebar: #202020;
+      --bg-canvas: #191919;
+      --text-main: #E3E3E1;
+      --text-muted: #9B9A97;
+      --border-hairline: #2F2F2F;
+      --bg-hover: #2C2C2C;
+      --bg-callout: #252525;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Native HTML5 <details>/<summary> styling for lecture toggles */
+    details.lecture-toggle > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    details.lecture-toggle > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.lecture-toggle[open] > summary .toggle-arrow {
+      transform: rotate(90deg);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 119, 116, 0.25);
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 119, 116, 0.45);
+    }
+
+    .notion-block {
+      position: relative;
+      border-radius: 6px;
+      transition: background-color 0.12s ease;
+    }
+
+    .page-view {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #side-peek-panel {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-notion-canvas text-notion-text dark:bg-notion-canvasDark dark:text-notion-textDark antialiased overflow-x-hidden selection:bg-blue-200 dark:selection:bg-blue-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-lg shadow-lg border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#252525] text-sm font-medium">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Saved to workspace</span>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden backdrop-blur-[1px]"></div>
+
+  <div class="flex min-h-screen w-full">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-notion-sidebar dark:bg-notion-sidebarDark border-r border-notion-border dark:border-notion-borderDark flex flex-col justify-between transition-transform duration-200 -translate-x-full md:translate-x-0">
+      <div>
+        <!-- Workspace Header -->
+        <div onclick="navigateTo('home')" class="p-3 flex items-center justify-between hover:bg-notion-hover dark:hover:bg-notion-hoverDark cursor-pointer m-1.5 rounded-lg transition-colors">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-6 h-6 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center text-xs font-bold shrink-0">
+              S
+            </div>
+            <div class="truncate">
+              <p class="text-sm font-semibold truncate leading-tight">Student Workspace</p>
+              <p class="text-[11px] text-notion-muted dark:text-notion-mutedDark truncate">B.Tech CSE • Semester 3</p>
+            </div>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); toggleSidebar(false)" class="md:hidden p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-notion-muted" title="Close sidebar">
+            ✕
+          </button>
+        </div>
+
+        <!-- Quick Find Tip -->
+        <div class="px-3 mb-2">
+          <button type="button" onclick="showToast('Click any page or card to switch views!', '🧭')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-notion-muted dark:text-notion-mutedDark rounded-md hover:bg-notion-hover dark:hover:bg-notion-hoverDark transition-colors">
+            <span class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              Quick Find
+            </span>
+            <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-black/5 dark:bg-white/10 font-mono">Sem 3</kbd>
+          </button>
+        </div>
+
+        <!-- 4-Page Navigation -->
+        <div class="px-2 mt-3">
+          <p class="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-notion-muted dark:text-notion-mutedDark">Pages</p>
+          <nav class="space-y-0.5" id="sidebar-nav">
+            <button type="button" data-page="home" onclick="navigateTo('home')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-left transition-colors">
+              <span class="text-base">🎓</span>
+              <span class="truncate">CS Major Hub</span>
+            </button>
+            <button type="button" data-page="notes" onclick="navigateTo('notes')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-left transition-colors">
+              <span class="text-base">📚</span>
+              <span class="truncate">CS 302: Operating Systems</span>
+            </button>
+            <button type="button" data-page="projects" onclick="navigateTo('projects')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-left transition-colors">
+              <span class="text-base">🚀</span>
+              <span class="truncate">Side Projects</span>
+            </button>
+            <button type="button" data-page="life" onclick="navigateTo('life')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-left transition-colors">
+              <span class="text-base">☕</span>
+              <span class="truncate">Books, Music & Life</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Caffeine Meter Widget -->
+        <div class="mx-3 mt-6 p-3 rounded-lg bg-white/70 dark:bg-white/5 border border-notion-border dark:border-notion-borderDark text-xs">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-medium">☕ Caffeine Meter</span>
+            <span id="coffee-count" class="font-mono font-semibold text-amber-600 dark:text-amber-400">2 cups</span>
+          </div>
+          <div class="w-full h-1.5 bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden mb-2">
+            <div id="coffee-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 40%"></div>
+          </div>
+          <button type="button" onclick="addCoffee()" class="w-full py-1 px-2 rounded bg-notion-hover dark:bg-notion-hoverDark hover:opacity-80 text-[11px] font-medium transition">
+            + Log Study Coffee
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Theme & Storage Status -->
+      <div class="p-3 border-t border-notion-border dark:border-notion-borderDark space-y-1.5">
+        <button type="button" onclick="toggleDarkMode()" class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium hover:bg-notion-hover dark:hover:bg-notion-hoverDark transition-colors">
+          <span class="flex items-center gap-2">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label">Dark Mode</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-notion-muted dark:text-notion-mutedDark">Toggle</span>
+        </button>
+        <div class="px-2.5 py-1 text-[11px] text-notion-muted dark:text-notion-mutedDark flex items-center justify-between">
+          <span>Saved in browser</span>
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Breadcrumb Bar -->
+      <header class="sticky top-0 z-20 h-11 px-3 sm:px-5 bg-notion-canvas/90 dark:bg-notion-canvasDark/90 backdrop-blur-md border-b border-notion-border dark:border-notion-borderDark flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="toggleSidebar()" class="p-1.5 rounded-md hover:bg-notion-hover dark:hover:bg-notion-hoverDark text-notion-muted dark:text-notion-mutedDark transition-colors" title="Toggle Sidebar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <nav class="flex items-center gap-1.5 text-sm truncate">
+            <button type="button" onclick="navigateTo('home')" class="text-notion-muted dark:text-notion-mutedDark hover:text-notion-text dark:hover:text-white truncate hidden sm:inline">
+              CS Major Hub
+            </button>
+            <span class="text-notion-muted dark:text-notion-mutedDark hidden sm:inline">/</span>
+            <span id="breadcrumb-current" class="font-medium flex items-center gap-1.5 truncate">
+              <span>🎓</span>
+              <span>CS Major Hub</span>
+            </span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span class="hidden lg:inline text-xs text-notion-muted dark:text-notion-mutedDark mr-1">Semester 3</span>
+          <button type="button" onclick="showToast('Workspace link copied!', '🔗')" class="px-2.5 py-1 rounded-md text-xs font-medium hover:bg-notion-hover dark:hover:bg-notion-hoverDark transition-colors">
+            Share
+          </button>
+          <button type="button" id="fav-star" onclick="toggleStar()" class="p-1.5 rounded-md hover:bg-notion-hover dark:hover:bg-notion-hoverDark text-amber-500 transition-colors" title="Favorite page">
+            ★
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Canvas -->
+      <main id="main-canvas" class="flex-1 w-full pb-24">
+
+        <!-- ================================================================ -->
+        <!-- PAGE 1: CS MAJOR HUB (HOME)                                      -->
+        <!-- ================================================================ -->
+        <section id="page-home" class="page-view">
+          <!-- Cover Banner -->
+          <div class="relative w-full h-44 sm:h-56 overflow-hidden group">
+            <img
+              src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=80"
+              onerror="this.src='https://placehold.co/1600x400/2b2d42/ffffff?text=CS+Major+Hub+%E2%80%A2+Semester+3'"
+              alt="Student desk setup with laptop and notebooks"
+              class="w-full h-full object-cover object-center"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+          </div>
+
+          <div class="max-w-4xl mx-auto px-4 sm:px-8 md:px-12">
+            <!-- Icon -->
+            <div class="-mt-10 sm:-mt-12 mb-4 relative z-10 inline-block">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white dark:bg-[#191919] shadow-sm border border-notion-border dark:border-notion-borderDark flex items-center justify-center text-5xl sm:text-6xl select-none">
+                🎓
+              </div>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-2">CS Major Hub</h1>
+            <p class="text-sm text-notion-muted dark:text-notion-mutedDark mb-6">
+              Semester 3 Computer Science Workspace — lecture notes, lab checklists, coding projects, and study breaks.
+            </p>
+
+            <!-- Student Bio Callout -->
+            <div class="p-4 sm:p-5 rounded-xl bg-notion-callout dark:bg-notion-calloutDark border border-notion-border dark:border-notion-borderDark flex items-start gap-3.5 mb-8">
+              <span class="text-2xl shrink-0 mt-0.5">👋</span>
+              <div class="text-sm leading-relaxed space-y-1.5">
+                <p class="font-semibold text-base">Semester 3 CSE Student • Learning systems, data structures & web basics</p>
+                <p class="text-notion-text/90 dark:text-notion-textDark/90">
+                  This is my personal Semester 3 hub for keeping track of weekly classes, revision notes, lab assignments, and small coding builds in one clean place.
+                </p>
+                <p class="text-xs text-notion-muted dark:text-notion-mutedDark pt-1">
+                  💡 <strong>Current focus:</strong> Semester 3 lab submissions, process/memory toggles, and keeping daily tasks light and realistic.
+                </p>
+              </div>
+            </div>
+
+            <!-- Clickable Subpage Cards -->
+            <div class="mb-10">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-notion-muted dark:text-notion-mutedDark">📌 Subpages</h2>
+                <span class="text-xs text-notion-muted dark:text-notion-mutedDark">Click a card to open</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div onclick="navigateTo('notes')" class="group cursor-pointer rounded-xl border border-notion-border dark:border-notion-borderDark overflow-hidden bg-white dark:bg-[#202020] hover:shadow-md hover:-translate-y-0.5 transition-all">
+                  <div class="h-28 overflow-hidden relative">
+                    <img
+                      src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80"
+                      onerror="this.src='https://placehold.co/600x300/37352f/ffffff?text=CS+302+Notes'"
+                      alt="Study notes and textbooks"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div class="p-3.5">
+                    <div class="flex items-center gap-2 font-semibold text-sm mb-1">
+                      <span>📚</span>
+                      <span class="truncate">CS 302: Operating Systems</span>
+                    </div>
+                    <p class="text-xs text-notion-muted dark:text-notion-mutedDark line-clamp-2">
+                      Expandable lecture toggles for processes, memory, and file systems plus quick notes.
+                    </p>
+                  </div>
+                </div>
+
+                <div onclick="navigateTo('projects')" class="group cursor-pointer rounded-xl border border-notion-border dark:border-notion-borderDark overflow-hidden bg-white dark:bg-[#202020] hover:shadow-md hover:-translate-y-0.5 transition-all">
+                  <div class="h-28 overflow-hidden relative">
+                    <img
+                      src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80"
+                      onerror="this.src='https://placehold.co/600x300/2563eb/ffffff?text=Side+Projects'"
+                      alt="Programming code on screen"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div class="p-3.5">
+                    <div class="flex items-center gap-2 font-semibold text-sm mb-1">
+                      <span>🚀</span>
+                      <span class="truncate">Side Projects</span>
+                    </div>
+                    <p class="text-xs text-notion-muted dark:text-notion-mutedDark line-clamp-2">
+                      Filterable student builds with tags and a slide-out side-peek preview drawer.
+                    </p>
+                  </div>
+                </div>
+
+                <div onclick="navigateTo('life')" class="group cursor-pointer rounded-xl border border-notion-border dark:border-notion-borderDark overflow-hidden bg-white dark:bg-[#202020] hover:shadow-md hover:-translate-y-0.5 transition-all">
+                  <div class="h-28 overflow-hidden relative">
+                    <img
+                      src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80"
+                      onerror="this.src='https://placehold.co/600x300/92400e/ffffff?text=Books+%26+Life'"
+                      alt="Coffee and books on study table"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div class="p-3.5">
+                    <div class="flex items-center gap-2 font-semibold text-sm mb-1">
+                      <span>☕</span>
+                      <span class="truncate">Books, Music & Life</span>
+                    </div>
+                    <p class="text-xs text-notion-muted dark:text-notion-mutedDark line-clamp-2">
+                      Reading & listening tracker alongside a 3-card campus and desk photo grid.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Two-Column Grid: Checklist & Semester 3 Timetable -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <!-- Brain Dump & Tasks -->
+              <div class="lg:col-span-5">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-notion-border dark:border-notion-borderDark">
+                  <h2 class="text-base font-semibold flex items-center gap-2">
+                    <span>✅</span>
+                    <span>Brain Dump & Tasks</span>
+                  </h2>
+                  <span id="todo-counter" class="text-xs px-2 py-0.5 rounded-full bg-notion-callout dark:bg-notion-calloutDark text-notion-muted dark:text-notion-mutedDark font-medium">
+                    0/0 done
+                  </span>
+                </div>
+
+                <form onsubmit="addTodo(event)" class="flex gap-2 mb-3">
+                  <input
+                    id="todo-input"
+                    type="text"
+                    placeholder="Add a Semester 3 task..."
+                    class="flex-1 px-3 py-1.5 text-sm rounded-lg border border-notion-border dark:border-notion-borderDark bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  />
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-notion-text text-white dark:bg-white dark:text-notion-text text-xs font-medium hover:opacity-90 transition">
+                    Add
+                  </button>
+                </form>
+
+                <ul id="todo-list" class="space-y-1.5"></ul>
+              </div>
+
+              <!-- Weekly Semester 3 Timetable -->
+              <div class="lg:col-span-7">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-notion-border dark:border-notion-borderDark">
+                  <h2 class="text-base font-semibold flex items-center gap-2">
+                    <span>🗓️</span>
+                    <span>Semester 3 Weekly Timetable</span>
+                  </h2>
+                  <span class="text-xs text-notion-muted dark:text-notion-mutedDark">Semester 3</span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-notion-border dark:border-notion-borderDark">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-notion-sidebar dark:bg-notion-sidebarDark border-b border-notion-border dark:border-notion-borderDark text-notion-muted dark:text-notion-mutedDark font-medium">
+                        <th class="py-2.5 px-3">Day</th>
+                        <th class="py-2.5 px-3">Morning Lecture</th>
+                        <th class="py-2.5 px-3">Afternoon / Lab</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-notion-border dark:divide-notion-borderDark">
+                      <tr class="hover:bg-notion-hover/50 dark:hover:bg-notion-hoverDark/50">
+                        <td class="py-2.5 px-3 font-medium">Mon</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 text-xs font-medium">CS 302: Operating Systems</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-notion-muted dark:text-notion-mutedDark">Data Structures Lab</td>
+                      </tr>
+                      <tr class="hover:bg-notion-hover/50 dark:hover:bg-notion-hoverDark/50">
+                        <td class="py-2.5 px-3 font-medium">Tue</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-block px-2 py-0.5 rounded bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200 text-xs font-medium">Discrete Mathematics</span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200 text-xs font-medium">OS Shell & C Lab</span>
+                        </td>
+                      </tr>
+                      <tr class="hover:bg-notion-hover/50 dark:hover:bg-notion-hoverDark/50">
+                        <td class="py-2.5 px-3 font-medium">Wed</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 text-xs font-medium">Digital Logic Design</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-notion-muted dark:text-notion-mutedDark">Object-Oriented Programming</td>
+                      </tr>
+                      <tr class="hover:bg-notion-hover/50 dark:hover:bg-notion-hoverDark/50">
+                        <td class="py-2.5 px-3 font-medium">Thu</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 text-xs font-medium">CS 302: Operating Systems</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-notion-muted dark:text-notion-mutedDark">Digital Logic Lab</td>
+                      </tr>
+                      <tr class="hover:bg-notion-hover/50 dark:hover:bg-notion-hoverDark/50">
+                        <td class="py-2.5 px-3 font-medium">Fri</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200 text-xs font-medium">Data Structures</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-notion-muted dark:text-notion-mutedDark">Weekly Recap & Coffee Break ☕</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- PAGE 2: CS 302 OPERATING SYSTEMS (COURSE NOTES)                  -->
+        <!-- ================================================================ -->
+        <section id="page-notes" class="page-view hidden">
+          <div class="w-full h-36 sm:h-44 overflow-hidden relative">
+            <img
+              src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1600&q=80"
+              onerror="this.src='https://placehold.co/1600x350/1e293b/ffffff?text=CS+302+Operating+Systems'"
+              alt="Laptop with code and study notes"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <div class="max-w-3xl mx-auto px-4 sm:px-8">
+            <div class="-mt-9 mb-3 text-5xl">📚</div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-5">CS 302: Operating Systems</h1>
+
+            <!-- Database Metadata Properties -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 py-4 px-4 mb-7 rounded-xl border border-notion-border dark:border-notion-borderDark bg-notion-sidebar/50 dark:bg-notion-sidebarDark/50 text-sm">
+              <div class="flex items-center gap-3">
+                <span class="w-28 text-notion-muted dark:text-notion-mutedDark text-xs font-medium">📅 Term</span>
+                <span class="font-medium">Semester 3</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-28 text-notion-muted dark:text-notion-mutedDark text-xs font-medium">📘 Course Code</span>
+                <span class="font-mono text-xs font-medium">CS 302</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-28 text-notion-muted dark:text-notion-mutedDark text-xs font-medium">🏷️ Status</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">In Progress</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-28 text-notion-muted dark:text-notion-mutedDark text-xs font-medium">🕒 Updated</span>
+                <span class="text-notion-muted dark:text-notion-mutedDark">Semester 3 Notes</span>
+              </div>
+            </div>
+
+            <!-- Exam Reminder Callout -->
+            <div class="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 flex items-start gap-3 mb-8">
+              <span class="text-xl">⚠️</span>
+              <div class="text-sm">
+                <p class="font-semibold text-amber-900 dark:text-amber-200">Exam & Lab Reminder</p>
+                <p class="text-amber-800/90 dark:text-amber-300/90 mt-0.5">
+                  Review process creation with <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs">fork()</code>, dynamic heap allocation via <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs">malloc()</code>, and inode metadata before the next quiz.
+                </p>
+              </div>
+            </div>
+
+            <!-- Expandable Lecture Toggles -->
+            <div class="space-y-3 mb-10">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-lg font-semibold">Lecture Toggles</h2>
+                <button type="button" onclick="expandAllToggles()" class="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium">
+                  Expand / Collapse All
+                </button>
+              </div>
+
+              <details class="lecture-toggle notion-block border border-notion-border dark:border-notion-borderDark rounded-xl overflow-hidden" open>
+                <summary class="w-full flex items-center gap-2.5 p-3.5 text-left font-semibold text-sm sm:text-base hover:bg-notion-hover/60 dark:hover:bg-notion-hoverDark/60 transition-colors">
+                  <span class="toggle-arrow text-xs text-notion-muted transition-transform duration-150 inline-block">▶</span>
+                  <span>Lecture 04: Processes, Threads & fork()</span>
+                  <span class="ml-auto text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200 font-medium">Core</span>
+                </summary>
+                <div class="px-5 pb-4 pt-2 text-sm space-y-2.5 border-t border-notion-border/60 dark:border-notion-borderDark/60">
+                  <p class="leading-relaxed">
+                    A <strong>process</strong> is an executing program with its own address space, stack, heap, data, and text segments. Threads within the same process share heap and globals while keeping separate stacks and registers.
+                  </p>
+                  <ul class="list-disc pl-5 space-y-1 text-notion-text/90 dark:text-notion-textDark/90">
+                    <li><code class="px-1.5 py-0.5 rounded bg-notion-callout dark:bg-notion-calloutDark font-mono text-xs text-rose-600 dark:text-rose-400">fork()</code> duplicates the calling process; returns <code class="font-mono text-xs">0</code> in child and child PID in parent.</li>
+                    <li>Context switching saves/restores CPU state (PCB) and adds overhead without doing useful work.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="lecture-toggle notion-block border border-notion-border dark:border-notion-borderDark rounded-xl overflow-hidden">
+                <summary class="w-full flex items-center gap-2.5 p-3.5 text-left font-semibold text-sm sm:text-base hover:bg-notion-hover/60 dark:hover:bg-notion-hoverDark/60 transition-colors">
+                  <span class="toggle-arrow text-xs text-notion-muted transition-transform duration-150 inline-block">▶</span>
+                  <span>Lecture 07: Virtual Memory, Paging & malloc()</span>
+                  <span class="ml-auto text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 font-medium">Exam Focus</span>
+                </summary>
+                <div class="px-5 pb-4 pt-2 text-sm space-y-2.5 border-t border-notion-border/60 dark:border-notion-borderDark/60">
+                  <p class="leading-relaxed">
+                    Paging divides virtual address space into fixed-size <strong>pages</strong> and physical RAM into <strong>frames</strong>, translating addresses through page tables and a fast TLB cache.
+                  </p>
+                  <ul class="list-disc pl-5 space-y-1 text-notion-text/90 dark:text-notion-textDark/90">
+                    <li><code class="px-1.5 py-0.5 rounded bg-notion-callout dark:bg-notion-calloutDark font-mono text-xs text-rose-600 dark:text-rose-400">malloc()</code> allocates uninitialized bytes on the heap; always pair with <code class="font-mono text-xs">free()</code> to avoid leaks.</li>
+                    <li>Page faults happen when a referenced page is not currently mapped in physical memory.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="lecture-toggle notion-block border border-notion-border dark:border-notion-borderDark rounded-xl overflow-hidden">
+                <summary class="w-full flex items-center gap-2.5 p-3.5 text-left font-semibold text-sm sm:text-base hover:bg-notion-hover/60 dark:hover:bg-notion-hoverDark/60 transition-colors">
+                  <span class="toggle-arrow text-xs text-notion-muted transition-transform duration-150 inline-block">▶</span>
+                  <span>Lecture 11: File Systems & Inodes</span>
+                  <span class="ml-auto text-[11px] px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 font-medium">Notes</span>
+                </summary>
+                <div class="px-5 pb-4 pt-2 text-sm space-y-2 border-t border-notion-border/60 dark:border-notion-borderDark/60">
+                  <ul class="list-disc pl-5 space-y-1 text-notion-text/90 dark:text-notion-textDark/90">
+                    <li>An <strong>inode</strong> stores file metadata (permissions, owner, size, timestamps, block pointers)—not the filename.</li>
+                    <li>Directories map human-readable names to inode numbers.</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+
+            <!-- Quick Study Note Block -->
+            <div class="p-4 sm:p-5 rounded-xl border border-dashed border-notion-border dark:border-notion-borderDark bg-notion-sidebar/40 dark:bg-notion-sidebarDark/40">
+              <h3 class="text-sm font-semibold mb-2 flex items-center gap-2">
+                <span>✍️</span>
+                <span>Add Quick Study Note</span>
+              </h3>
+              <form onsubmit="addQuickNote(event)" class="space-y-2.5">
+                <textarea
+                  id="quick-note-input"
+                  rows="2"
+                  placeholder="Write a quick study note for CS 302..."
+                  class="w-full p-2.5 text-sm rounded-lg border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#191919] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                ></textarea>
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] text-notion-muted dark:text-notion-mutedDark">Persisted with localStorage</span>
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition">
+                    + Add Note
+                  </button>
+                </div>
+              </form>
+
+              <div id="custom-notes-list" class="mt-4 space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- PAGE 3: SIDE PROJECTS (PORTFOLIO GALLERY)                        -->
+        <!-- ================================================================ -->
+        <section id="page-projects" class="page-view hidden">
+          <div class="w-full h-36 sm:h-44 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=1600&q=80"
+              onerror="this.src='https://placehold.co/1600x350/0f172a/ffffff?text=Side+Projects'"
+              alt="Code monitor and workspace"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <div class="max-w-5xl mx-auto px-4 sm:px-8">
+            <div class="-mt-9 mb-3 text-5xl">🚀</div>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-1">Side Projects</h1>
+                <p class="text-sm text-notion-muted dark:text-notion-mutedDark">
+                  Filterable student builds. Click any card to open the Side-Peek drawer.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5" id="project-filters">
+                <button type="button" onclick="filterProjects('all')" data-filter="all" class="proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-text text-white dark:bg-white dark:text-notion-text transition">
+                  All
+                </button>
+                <button type="button" onclick="filterProjects('Shipped')" data-filter="Shipped" class="proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-callout dark:bg-notion-calloutDark hover:opacity-80 transition">
+                  Shipped
+                </button>
+                <button type="button" onclick="filterProjects('In Progress')" data-filter="In Progress" class="proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-callout dark:bg-notion-calloutDark hover:opacity-80 transition">
+                  In Progress
+                </button>
+                <button type="button" onclick="filterProjects('Python')" data-filter="Python" class="proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-callout dark:bg-notion-calloutDark hover:opacity-80 transition">
+                  Python
+                </button>
+                <button type="button" onclick="filterProjects('React')" data-filter="React" class="proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-callout dark:bg-notion-calloutDark hover:opacity-80 transition">
+                  React
+                </button>
+              </div>
+            </div>
+
+            <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- PAGE 4: BOOKS, MUSIC & LIFE                                      -->
+        <!-- ================================================================ -->
+        <section id="page-life" class="page-view hidden">
+          <div class="w-full h-36 sm:h-44 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1600&q=80"
+              onerror="this.src='https://placehold.co/1600x350/451a03/ffffff?text=Books+Music+%26+Life'"
+              alt="Coffee and morning study break"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <div class="max-w-4xl mx-auto px-4 sm:px-8">
+            <div class="-mt-9 mb-3 text-5xl">☕</div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-2">Books, Music & Life</h1>
+            <p class="text-sm text-notion-muted dark:text-notion-mutedDark mb-8">
+              Reading & listening log plus snapshots from campus and my study desk.
+            </p>
+
+            <!-- Reading & Listening Database -->
+            <div class="mb-10">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <h2 class="text-base font-semibold flex items-center gap-2">
+                  <span>📖</span>
+                  <span>Reading & Listening Database</span>
+                </h2>
+                <select id="media-filter" onchange="renderMediaTable()" class="px-2.5 py-1 rounded-lg border border-notion-border dark:border-notion-borderDark bg-transparent text-xs font-medium focus:outline-none">
+                  <option value="all" class="dark:bg-neutral-800">All Statuses</option>
+                  <option value="Reading" class="dark:bg-neutral-800">Reading / Listening</option>
+                  <option value="Finished" class="dark:bg-neutral-800">Finished</option>
+                  <option value="Queued" class="dark:bg-neutral-800">Queued</option>
+                </select>
+              </div>
+
+              <form onsubmit="addMediaItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3 p-2.5 rounded-xl bg-notion-sidebar dark:bg-notion-sidebarDark border border-notion-border dark:border-notion-borderDark">
+                <input id="media-title" type="text" placeholder="Add a book or playlist..." class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-md border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#191919] focus:outline-none" />
+                <select id="media-type" class="sm:col-span-3 px-2 py-1.5 text-xs rounded-md border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#191919]">
+                  <option value="Book">📘 Book</option>
+                  <option value="Playlist">🎧 Playlist</option>
+                  <option value="Article">📰 Essay</option>
+                </select>
+                <select id="media-status" class="sm:col-span-2 px-2 py-1.5 text-xs rounded-md border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#191919]">
+                  <option value="Reading">Reading</option>
+                  <option value="Finished">Finished</option>
+                  <option value="Queued">Queued</option>
+                </select>
+                <button type="submit" class="sm:col-span-2 py-1.5 px-3 rounded-md bg-notion-text text-white dark:bg-white dark:text-notion-text text-xs font-medium hover:opacity-90 transition">
+                  + Add
+                </button>
+              </form>
+
+              <div class="overflow-x-auto rounded-xl border border-notion-border dark:border-notion-borderDark">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-notion-sidebar dark:bg-notion-sidebarDark border-b border-notion-border dark:border-notion-borderDark text-notion-muted dark:text-notion-mutedDark font-medium">
+                      <th class="py-2.5 px-3.5">Title</th>
+                      <th class="py-2.5 px-3">Type</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody id="media-table-body" class="divide-y divide-notion-border dark:divide-notion-borderDark"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3-Card Photo Grid -->
+            <div>
+              <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+                <span>📸</span>
+                <span>Campus & Desk Photo Grid</span>
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <figure class="rounded-xl overflow-hidden border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#202020]">
+                  <img
+                    src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80"
+                    onerror="this.src='https://placehold.co/600x450/37352f/ffffff?text=Library'"
+                    alt="Library study shelves"
+                    class="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                  <figcaption class="p-3 text-xs text-notion-muted dark:text-notion-mutedDark">
+                    Quiet study corner in the library during afternoon breaks.
+                  </figcaption>
+                </figure>
+
+                <figure class="rounded-xl overflow-hidden border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#202020]">
+                  <img
+                    src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
+                    onerror="this.src='https://placehold.co/600x450/78350f/ffffff?text=Coffee+Break'"
+                    alt="Coffee cup on table"
+                    class="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                  <figcaption class="p-3 text-xs text-notion-muted dark:text-notion-mutedDark">
+                    Coffee break before finishing lab write-ups.
+                  </figcaption>
+                </figure>
+
+                <figure class="rounded-xl overflow-hidden border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#202020]">
+                  <img
+                    src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80"
+                    onerror="this.src='https://placehold.co/600x450/1e293b/ffffff?text=Study+Desk'"
+                    alt="Desk setup with monitor and keyboard"
+                    class="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                  <figcaption class="p-3 text-xs text-notion-muted dark:text-notion-mutedDark">
+                    Desk setup for Semester 3 coding and notes.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== SIDE-PEEK DRAWER ==================== -->
+  <div id="side-peek-overlay" onclick="closeSidePeek()" class="fixed inset-0 bg-black/30 z-40 hidden backdrop-blur-[1px]"></div>
+  <aside id="side-peek-panel" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[460px] bg-white dark:bg-[#1E1E1E] border-l border-notion-border dark:border-notion-borderDark shadow-2xl translate-x-full flex flex-col">
+    <div class="h-12 px-4 border-b border-notion-border dark:border-notion-borderDark flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs text-notion-muted dark:text-notion-mutedDark">
+        <button type="button" onclick="closeSidePeek()" class="p-1 rounded hover:bg-notion-hover dark:hover:bg-notion-hoverDark" title="Close side peek">
+          ✕
+        </button>
+        <span>Side Peek • Project Details</span>
+      </div>
+      <span class="text-xs font-medium text-blue-600 dark:text-blue-400">Semester 3 Build</span>
+    </div>
+    <div id="side-peek-body" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+  </aside>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const PAGE_META = {
+      home: { icon: '🎓', title: 'CS Major Hub' },
+      notes: { icon: '📚', title: 'CS 302: Operating Systems' },
+      projects: { icon: '🚀', title: 'Side Projects' },
+      life: { icon: '☕', title: 'Books, Music & Life' }
+    };
+
+    const DEFAULT_TODOS = [
+      { id: 1, text: 'Revise Semester 3 OS process states', done: true },
+      { id: 2, text: 'Finish Data Structures lab program', done: false },
+      { id: 3, text: 'Organize Semester 3 notes & links', done: false },
+      { id: 4, text: 'Push weekly code changes to GitHub', done: false }
+    ];
+
+    const DEFAULT_NOTES = [
+      { id: 101, text: 'fork() creates a child process; wait() lets the parent collect exit status.', time: 'Semester 3 Note' },
+      { id: 102, text: 'Keep dynamic allocations checked so every malloc() has a matching free().', time: 'Lab Reminder' }
+    ];
+
+    const PROJECTS_DATA = [
+      {
+        id: 'task-cli',
+        title: 'CLI Study Tracker',
+        emoji: '⌨️',
+        status: 'Shipped',
+        tags: ['Python', 'Shipped'],
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+        summary: 'Lightweight command-line task helper for tracking daily Semester 3 study sessions.',
+        details: 'A simple Python terminal script to log study sessions, mark assignments complete, and keep a clean text summary without opening a heavy app.',
+        highlights: ['Fast keyboard-driven workflow', 'Saves tasks cleanly to a local file', 'Great for quick daily check-ins'],
+        repo: 'github.com/student/cli-study-tracker'
+      },
+      {
+        id: 'notion-hub',
+        title: 'Notion-Inspired Student Hub',
+        emoji: '🗂️',
+        status: 'Shipped',
+        tags: ['React', 'Shipped'],
+        image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80',
+        summary: 'Four-view student workspace with toggles, task checklist, and dark mode.',
+        details: 'Designed around clean borders, soft surfaces, and scannable sections for Semester 3 coursework, side projects, and reading notes.',
+        highlights: ['Collapsible lecture toggles', 'Browser-saved tasks and study notes', 'Responsive layout with side-peek preview'],
+        repo: 'github.com/student/notion-student-hub'
+      },
+      {
+        id: 'lab-notes-board',
+        title: 'Lab Revision Cards',
+        emoji: '🃏',
+        status: 'In Progress',
+        tags: ['React', 'In Progress'],
+        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80',
+        summary: 'Quick revision cards for formulas, commands, and concept definitions.',
+        details: 'Work-in-progress deck to test recall on Semester 3 topics like processes, memory, and data structures before exams.',
+        highlights: ['Tag-based topic grouping', 'Clean distraction-free card layout', 'Easy to update after lectures'],
+        repo: 'github.com/student/lab-revision-cards'
+      },
+      {
+        id: 'file-sorter',
+        title: 'Downloads & Notes Sorter',
+        emoji: '📁',
+        status: 'In Progress',
+        tags: ['Python', 'In Progress'],
+        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80',
+        summary: 'Small script that groups PDFs, slides, and code files into tidy folders.',
+        details: 'Helps keep lecture slides and lab handouts organized instead of sitting mixed together in a single downloads folder.',
+        highlights: ['Organizes files by extension', 'Safe dry-run preview option', 'Built for everyday student cleanup'],
+        repo: 'github.com/student/notes-sorter'
+      }
+    ];
+
+    const DEFAULT_MEDIA = [
+      { id: 1, title: 'Operating System Concepts (Silberschatz)', type: 'Book', status: 'Reading', rating: '★★★★★' },
+      { id: 2, title: 'Chill Coding & Lo-Fi Study Mix', type: 'Playlist', status: 'Reading', rating: '★★★★☆' },
+      { id: 3, title: 'Introduction to Algorithms (CLRS)', type: 'Book', status: 'Queued', rating: '★★★★★' },
+      { id: 4, title: 'The Pragmatic Programmer', type: 'Book', status: 'Finished', rating: '★★★★★' }
+    ];
+
+    let todos = loadJSON('sem3_hub_todos', DEFAULT_TODOS);
+    let customNotes = loadJSON('sem3_hub_notes', DEFAULT_NOTES);
+    let mediaItems = loadJSON('sem3_hub_media', DEFAULT_MEDIA);
+    let coffeeCount = parseInt(localStorage.getItem('sem3_hub_coffee') || '2', 10);
+    let currentProjectFilter = 'all';
+    let allExpanded = false;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function navigateTo(pageId) {
+      const validPage = PAGE_META[pageId] ? pageId : 'home';
+
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      const activeSection = document.getElementById(`page-${validPage}`);
+      if (activeSection) {
+        activeSection.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-page') === validPage;
+        btn.classList.toggle('bg-notion-hover', isCurrent);
+        btn.classList.toggle('dark:bg-notion-hoverDark', isCurrent);
+        btn.classList.toggle('font-semibold', isCurrent);
+      });
+
+      const meta = PAGE_META[validPage];
+      const crumb = document.getElementById('breadcrumb-current');
+      if (crumb) {
+        crumb.innerHTML = `<span>${meta.icon}</span><span>${meta.title}</span>`;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (window.innerWidth < 768) {
+        toggleSidebar(false);
+      }
+    }
+
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar) return;
+
+      if (window.innerWidth < 768) {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : isClosed;
+        sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+        if (backdrop) {
+          backdrop.classList.toggle('hidden', !shouldOpen);
+        }
+      } else {
+        sidebar.classList.toggle('md:hidden');
+      }
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      try {
+        localStorage.setItem('sem3_hub_theme', isDark ? 'dark' : 'light');
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+      updateThemeButton(isDark);
+    }
+
+    function updateThemeButton(isDark) {
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+      if (label) label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+
+    let toastTimer;
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+      if (!toast || !msgEl || !iconEl) return;
+
+      msgEl.textContent = msg;
+      iconEl.textContent = icon;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function toggleStar() {
+      const star = document.getElementById('fav-star');
+      if (!star) return;
+      const isStarred = star.textContent.trim() === '★';
+      star.textContent = isStarred ? '☆' : '★';
+      showToast(isStarred ? 'Removed from favorites' : 'Added to favorites', '⭐');
+    }
+
+    function addCoffee() {
+      coffeeCount = coffeeCount >= 6 ? 1 : coffeeCount + 1;
+      try {
+        localStorage.setItem('sem3_hub_coffee', String(coffeeCount));
+      } catch (err) {
+        // Ignore storage errors
+      }
+      updateCoffeeUI();
+      showToast('Logged a study coffee!', '☕');
+    }
+
+    function updateCoffeeUI() {
+      const countEl = document.getElementById('coffee-count');
+      const barEl = document.getElementById('coffee-bar');
+      if (countEl) {
+        countEl.textContent = `${coffeeCount} cup${coffeeCount === 1 ? '' : 's'}`;
+      }
+      if (barEl) {
+        const widthPct = Math.min((coffeeCount / 5) * 100, 100);
+        barEl.style.width = `${widthPct}%`;
+      }
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      const counter = document.getElementById('todo-counter');
+      if (!list) return;
+
+      list.innerHTML = '';
+      let doneCount = 0;
+
+      todos.forEach(item => {
+        if (item.done) doneCount++;
+        const li = document.createElement('li');
+        li.className = 'notion-block group flex items-center justify-between gap-2 px-2.5 py-1.5 hover:bg-notion-hover/70 dark:hover:bg-notion-hoverDark/70';
+        li.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTodo(${item.id})"
+              class="w-4 h-4 rounded border-neutral-300 text-blue-600 focus:ring-0 cursor-pointer shrink-0" />
+            <span class="text-sm truncate ${item.done ? 'line-through text-notion-muted dark:text-notion-mutedDark' : ''}">
+              ${escapeHTML(item.text)}
+            </span>
+          </label>
+          <button type="button" onclick="deleteTodo(${item.id})" class="opacity-0 group-hover:opacity-100 text-xs text-notion-muted hover:text-rose-500 px-1.5 transition" title="Delete task">
+            ✕
+          </button>
+        `;
+        list.appendChild(li);
+      });
+
+      if (counter) {
+        counter.textContent = `${doneCount}/${todos.length} done`;
+      }
+
+      try {
+        localStorage.setItem('sem3_hub_todos', JSON.stringify(todos));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function addTodo(event) {
+      event.preventDefault();
+      const input = document.getElementById('todo-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      todos.unshift({ id: Date.now(), text, done: false });
+      input.value = '';
+      renderTodos();
+      showToast('Task added', '✅');
+    }
+
+    function toggleTodo(id) {
+      todos = todos.map(t => (t.id === id ? { ...t, done: !t.done } : t));
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      renderTodos();
+    }
+
+    function expandAllToggles() {
+      allExpanded = !allExpanded;
+      document.querySelectorAll('#page-notes details.lecture-toggle').forEach(detailsEl => {
+        detailsEl.open = allExpanded;
+      });
+    }
+
+    function renderCustomNotes() {
+      const container = document.getElementById('custom-notes-list');
+      if (!container) return;
+
+      container.innerHTML = '';
+      customNotes.forEach(note => {
+        const div = document.createElement('div');
+        div.className = 'group flex items-start justify-between gap-3 p-3 rounded-lg bg-white dark:bg-[#191919] border border-notion-border dark:border-notion-borderDark text-sm';
+        div.innerHTML = `
+          <div>
+            <p class="leading-relaxed">${escapeHTML(note.text)}</p>
+            <span class="text-[11px] text-notion-muted dark:text-notion-mutedDark mt-1 block">${escapeHTML(note.time)}</span>
+          </div>
+          <button type="button" onclick="deleteCustomNote(${note.id})" class="opacity-0 group-hover:opacity-100 text-xs text-notion-muted hover:text-rose-500 transition" title="Delete note">✕</button>
+        `;
+        container.appendChild(div);
+      });
+
+      try {
+        localStorage.setItem('sem3_hub_notes', JSON.stringify(customNotes));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function addQuickNote(event) {
+      event.preventDefault();
+      const input = document.getElementById('quick-note-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      customNotes.unshift({ id: Date.now(), text, time: 'Just now' });
+      input.value = '';
+      renderCustomNotes();
+      showToast('Study note saved', '📝');
+    }
+
+    function deleteCustomNote(id) {
+      customNotes = customNotes.filter(n => n.id !== id);
+      renderCustomNotes();
+    }
+
+    function filterProjects(filter) {
+      currentProjectFilter = filter;
+      document.querySelectorAll('.proj-filter-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-filter') === filter;
+        btn.className = isSelected
+          ? 'proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-text text-white dark:bg-white dark:text-notion-text transition'
+          : 'proj-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-notion-callout dark:bg-notion-calloutDark hover:opacity-80 transition';
+      });
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projects-grid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+      const filtered = PROJECTS_DATA.filter(proj => {
+        if (currentProjectFilter === 'all') return true;
+        return proj.status === currentProjectFilter || proj.tags.includes(currentProjectFilter);
+      });
+
+      filtered.forEach(proj => {
+        const badgeStyle = proj.status === 'Shipped'
+          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
+          : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
+
+        const card = document.createElement('article');
+        card.onclick = () => openSidePeek(proj.id);
+        card.className = 'group cursor-pointer rounded-xl border border-notion-border dark:border-notion-borderDark bg-white dark:bg-[#202020] overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col';
+        card.innerHTML = `
+          <div class="h-44 overflow-hidden relative">
+            <img src="${proj.image}" onerror="this.src='https://placehold.co/800x450/27272a/ffffff?text=Project'" alt="${escapeHTML(proj.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-sm ${badgeStyle}">
+              ${escapeHTML(proj.status)}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 font-semibold text-base mb-1.5">
+                <span>${proj.emoji}</span>
+                <span>${escapeHTML(proj.title)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-notion-muted dark:text-notion-mutedDark leading-relaxed mb-4">
+                ${escapeHTML(proj.summary)}
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-notion-border dark:border-notion-borderDark">
+              <div class="flex flex-wrap gap-1.5">
+                ${proj.tags.map(tag => `<span class="px-2 py-0.5 rounded text-[11px] font-mono bg-notion-callout dark:bg-notion-calloutDark">${escapeHTML(tag)}</span>`).join('')}
+              </div>
+              <span class="text-xs font-medium text-blue-600 dark:text-blue-400">Open →</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openSidePeek(projectId) {
+      const proj = PROJECTS_DATA.find(p => p.id === projectId);
+      const body = document.getElementById('side-peek-body');
+      const overlay = document.getElementById('side-peek-overlay');
+      const panel = document.getElementById('side-peek-panel');
+      if (!proj || !body || !overlay || !panel) return;
+
+      body.innerHTML = `
+        <img src="${proj.image}" onerror="this.src='https://placehold.co/800x450/27272a/ffffff?text=Project'" alt="${escapeHTML(proj.title)}" class="w-full h-48 object-cover rounded-xl border border-notion-border dark:border-notion-borderDark" />
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">${proj.emoji}</span>
+          <h2 class="text-2xl font-bold">${escapeHTML(proj.title)}</h2>
+        </div>
+        <div class="grid grid-cols-2 gap-2 p-3.5 rounded-xl bg-notion-sidebar dark:bg-notion-sidebarDark border border-notion-border dark:border-notion-borderDark text-xs">
+          <div><span class="text-notion-muted block mb-0.5">Status</span><span class="font-semibold">${escapeHTML(proj.status)}</span></div>
+          <div><span class="text-notion-muted block mb-0.5">Repo</span><span class="font-mono text-blue-600 dark:text-blue-400">${escapeHTML(proj.repo)}</span></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-notion-muted mb-1.5">Overview</h3>
+          <p class="text-sm leading-relaxed">${escapeHTML(proj.details)}</p>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-notion-muted mb-2">Highlights</h3>
+          <ul class="space-y-1.5 text-sm">
+            ${proj.highlights.map(h => `<li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span><span>${escapeHTML(h)}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="pt-3 flex gap-2.5">
+          <button type="button" onclick="showToast('Project preview opened!', '🚀')" class="flex-1 py-2 px-4 rounded-lg bg-notion-text text-white dark:bg-white dark:text-notion-text text-xs font-semibold hover:opacity-90 transition">
+            Preview Build
+          </button>
+          <button type="button" onclick="closeSidePeek()" class="py-2 px-4 rounded-lg border border-notion-border dark:border-notion-borderDark text-xs font-medium hover:bg-notion-hover dark:hover:bg-notion-hoverDark transition">
+            Close
+          </button>
+        </div>
+      `;
+
+      overlay.classList.remove('hidden');
+      panel.classList.remove('translate-x-full');
+    }
+
+    function closeSidePeek() {
+      const overlay = document.getElementById('side-peek-overlay');
+      const panel = document.getElementById('side-peek-panel');
+      if (overlay) overlay.classList.add('hidden');
+      if (panel) panel.classList.add('translate-x-full');
+    }
+
+    function renderMediaTable() {
+      const filterSelect = document.getElementById('media-filter');
+      const tbody = document.getElementById('media-table-body');
+      if (!tbody) return;
+
+      const filter = filterSelect ? filterSelect.value : 'all';
+      tbody.innerHTML = '';
+
+      const filtered = mediaItems.filter(item => filter === 'all' || item.status === filter);
+
+      filtered.forEach(item => {
+        const badgeStyle = item.status === 'Finished'
+          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
+          : item.status === 'Reading'
+          ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200'
+          : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200';
+
+        const icon = item.type === 'Book' ? '📘' : item.type === 'Playlist' ? '🎧' : '📰';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-notion-hover/50 dark:hover:bg-notion-hoverDark/50';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3.5 font-medium">${icon} ${escapeHTML(item.title)}</td>
+          <td class="py-2.5 px-3 text-notion-muted dark:text-notion-mutedDark">${escapeHTML(item.type)}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded-md text-xs font-medium ${badgeStyle}">${escapeHTML(item.status)}</span>
+          </td>
+          <td class="py-2.5 px-3 text-amber-500 text-xs tracking-wider">${escapeHTML(item.rating)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      try {
+        localStorage.setItem('sem3_hub_media', JSON.stringify(mediaItems));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function addMediaItem(event) {
+      event.preventDefault();
+      const titleInput = document.getElementById('media-title');
+      const typeSelect = document.getElementById('media-type');
+      const statusSelect = document.getElementById('media-status');
+      if (!titleInput) return;
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const type = typeSelect ? typeSelect.value : 'Book';
+      const status = statusSelect ? statusSelect.value : 'Reading';
+
+      mediaItems.unshift({ id: Date.now(), title, type, status, rating: '★★★★★' });
+      titleInput.value = '';
+      renderMediaTable();
+      showToast(`Added "${title}"`, '📖');
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('sem3_hub_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+          updateThemeButton(true);
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+
+      updateCoffeeUI();
+      renderTodos();
+      renderCustomNotes();
+      renderProjects();
+      renderMediaTable();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>
